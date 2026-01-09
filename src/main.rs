@@ -23,9 +23,6 @@ struct Config {
 
 impl Config {
     fn new() -> Self {
-        //let storage_path = dirs::home_dir()
-        //    .unwrap_or_else(|| PathBuf::from("."))
-        //    .join(".screenshot-tracker");
         let storage_path = PathBuf::from(r".screenshots");
         if !storage_path.exists() {
             if let Err(e) = fs::create_dir(&storage_path) {

@@ -11,30 +11,6 @@ pub struct Database {
 }
 
 impl Database {
-    /*    pub async fn new(path: &PathBuf) -> Result<Self> {
-            std::fs::create_dir_all(path)?;
-
-            let db_path = path.join("screenshots.db");
-
-            // Convert to absolute path - this fixes the issue!
-            let absolute_db_path = db_path.canonicalize().unwrap_or_else(|_| {
-                // If file doesn't exist yet, canonicalize the parent and add filename
-                let parent = path.canonicalize().expect("Parent dir must exist");
-                parent.join("screenshots.db")
-            });
-
-            let db_url = format!("sqlite://{}", absolute_db_path.display());
-            println!("Database URL: {}", db_url);
-
-            // Create connection pool
-            let pool = SqlitePool::connect(&db_url).await?;
-
-            // Run migrations
-            sqlx::migrate!("./migrations").run(&pool).await?;
-
-            Ok(Database { pool })
-        }
-    */
     pub async fn new(path: &PathBuf) -> Result<Self> {
         let db_path = path.join("screenshots.db");
         let db_url = format!("sqlite://{}", db_path.display());
