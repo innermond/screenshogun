@@ -1,0 +1,212 @@
+import {
+    Button,
+    VerticalBox,
+    HorizontalBox,
+    ListView,
+    StandardButton,
+    LineEdit,
+    CheckBox,
+    Spinner,
+    Palette,
+    StyleMetrics,
+} from "std-widgets.slint";
+
+export struct ScreenshotData {
+    id: int,
+    timestamp: string,
+    window-name: string,
+    filepath: string,
+}
+
+export component AppWindow inherits Window {
+    title: "Screenshot Tracker";
+    preferred-width: 800px;
+    preferred-height: 600px;
+
+    in-out property <bool> is-capturing: false;
+    in-out property <int> capture-interval: 300;
+    in-out property <int> screenshot-count: 0;
+    in-out property <string> status-message: "Ready";
+    in-out property <[ScreenshotData]> screenshots: [];
+
+    callback start-capture();
+    callback stop-capture();
+    callback refresh-list();
+    callback open-screenshot(int);
+    callback delete-screenshot(int);
+    callback update-interval(int);
+
+    VerticalBox {
+        padding: StyleMetrics.layout-padding;
+        spacing: StyleMetrics.layout-spacing;
+
+        // Header
+        HorizontalBox {
+            alignment: center;
+            Text {
+                text: "Screenshot Time Tracker";
+                font-size: 24px;
+                font-weight: 700;
+            }
+        }
+
+        // Control Panel
+        Rectangle {
+            background: Palette.background;
+            border-radius: StyleMetrics.layout-padding;
+            height: 120px;
+
+            VerticalBox {
+                padding: 0.5 * StyleMetrics.layout-padding;
+                spacing: 0.5 * StyleMetrics.layout-spacing;
+
+                // Status Row
+                HorizontalBox {
+                    spacing: 10px;
+                    Text {
+                        text: "Status:";
+                        font-weight: 600;
+                    }
+
+                    Text {
+                        text: is-capturing ? "🟢 Capturing" : "⚫ Stopped";
+                        color: is-capturing ? Palette.foreground : Palette.alternate-foreground;
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                    }
+
+                    Text {
+                        text: "Total: " + screenshot-count;
+                        font-weight: 600;
+                    }
+                }
+
+                // Interval Configuration
+                HorizontalBox {
+                    alignment: end;
+                    spacing: 10px;
+                    Text {
+                        text: "Capture Interval (seconds):";
+                        vertical-alignment: center;
+                    }
+
+                    interval-input := LineEdit {
+                        text: capture-interval;
+                        width: 100px;
+                        edited(text) => {
+                            update-interval(text.to-float());
+                        }
+                    }
+                }
+
+                // Control Buttons
+                HorizontalBox {
+                    spacing: 10px;
+                    start-btn := Button {
+                        text: "Start Capture";
+                        enabled: !is-capturing;
+                        primary: true;
+                        clicked => {
+                            start-capture();
+                        }
+                    }
+
+                    stop-btn := Button {
+                        text: "Stop Capture";
+                        enabled: is-capturing;
+                        clicked => {
+                            stop-capture();
+                        }
+                    }
+
+                    Button {
+                        text: "Refresh List";
+                        clicked => {
+                            refresh-list();
+                        }
+                    }
+                }
+            }
+        }
+
+        HorizontalBox {
+            horizontal-stretch: 1;
+            alignment: space-between;
+            // Screenshot List
+            VerticalLayout {
+                alignment: end;
+                Text {
+                    text: "Recent Screenshots";
+                    font-size: 18px;
+                    font-weight: 600;
+                }
+            }
+        // Status Message
+            VerticalLayout {
+                alignment: end;
+                Text {
+                    text: status-message;
+                    color: Palette.alternate-foreground;
+                    font-italic: true;
+                }
+            }
+        }
+
+        Rectangle {
+            background: Palette.background;
+            border-width: 1px;
+            border-color: #ddd;
+            border-radius: 4px;
+
+            ListView {
+                for screenshot in screenshots: Rectangle {
+                    background: touch.has-hover ? #f8f8f8 : transparent;
+
+                    touch := TouchArea {
+                        clicked => {
+                            open-screenshot(screenshot.id);
+                        }
+                    }
+
+                    HorizontalBox {
+                        padding: 10px;
+                        spacing: 15px;
+
+                        VerticalLayout {
+                            spacing: 5px;
+
+                            Text {
+                                text: screenshot.window-name;
+                                font-weight: 600;
+                                overflow: elide;
+                            }
+
+                            Text {
+                                text: screenshot.timestamp;
+                                font-size: 12px;
+                                color: #666;
+                            }
+
+                            Text {
+                                text: screenshot.filepath;
+                                font-size: 11px;
+                                color: #999;
+                                overflow: elide;
+                            }
+                        }
+
+                        Button {
+                            text: "Delete";
+                            primary: true;
+                            clicked => {
+                                delete-screenshot(screenshot.id);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
